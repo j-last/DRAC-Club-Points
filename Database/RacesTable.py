@@ -34,6 +34,7 @@ class RacesTable:
             VALUES (?, ?, ?, ?)
             """, [race_name, race_distance, date_str, race_points])
         db_conn.commit()
+        return True
     
     @staticmethod
     def update_entry(db_conn, race_id:int, race_name:str, race_distance:str, race_date:date, race_points:int|None):
@@ -97,6 +98,7 @@ class RacesTable:
     def race_exists(db_conn, race_name:str) -> bool:
         """Returns True if a race with that name already exists, otherwise False.
         """
+        print(race_name)
         if race_name == "parkrun": return False
         races = pd.read_sql(f"""
             SELECT *

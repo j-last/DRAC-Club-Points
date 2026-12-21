@@ -16,7 +16,6 @@ def get_total_race_timings_results(url:str) -> dict[str:time]:
         runnerstring = runner.decode_contents()
 
         if ("<td>Dereham Runners AC</td>" in runnerstring) or ("<td>Dereham Runners &amp; AC</td>" in runnerstring):
-            #print(runnerstring)
             name_start_index = runnerstring.find('"Open official result">') + len('"Open official result">')
             name_end_index = runnerstring.find("</b>")
             name = runnerstring[name_start_index:name_end_index].replace("<b>", "")
@@ -28,3 +27,28 @@ def get_total_race_timings_results(url:str) -> dict[str:time]:
             race_runners[name] = chipTime
     
     return race_runners
+
+
+def get_parkrunners_from_website_text(web_text:str) -> list[str]:
+    """Searches through the text to find all Dereham Runenrs who did parkrun,
+    and returns a list of these names."""
+    endindex = web_text.find("Dereham Runners AC")
+    runners = []
+
+    # continue until there's no 'Dereham Runners AC' left in the web text
+    while endindex != -1:
+        index = endindex
+        # Backtrack until there's 2 spaces, as this is the start of the runners name
+        spacesfound = 0
+        while spacesfound != 2:
+            index -= 1
+            if web_text[index] == "	":
+                spacesfound += 1
+        name = web_text[index:endindex].strip().title()
+        runners.append(name)
+        # remove the runner that's just been sorted from the web text
+        web_text = web_text[endindex + 1 :]
+        endindex = web_text.find("Dereham Runners AC")
+
+    # Removes leading ''
+    return runners[1:]

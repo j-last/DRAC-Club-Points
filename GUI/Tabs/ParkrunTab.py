@@ -9,8 +9,8 @@ from Database.ResultsTable import ResultsTable
 from Database.RunnersTable import RunnersTable
 from GUI.SearchableComboBox import SearchableComboBox
 from config import *
-from GUI.gui_helper_functions import label_entry_pair, clear_entry_box, get_race_dict, get_runner_dict
-from helper_functions import get_total_race_timings_results
+from GUI.gui_helper_functions import get_race_dict, label_entry_pair, get_runner_dict
+from helper_functions import get_parkrunners_from_website_text
 
 
 class ParkrunTab:
@@ -48,7 +48,7 @@ class ParkrunTab:
     def get_results(self):
         parkrun_text = self.parkrun_text_entry.get()
 
-        runners = [] # To do (function to return all names of people who did parkrun)
+        runners = get_parkrunners_from_website_text(parkrun_text)
 
         for widget in self.results_frame.winfo_children():
             widget.destroy()
@@ -78,8 +78,17 @@ class ParkrunTab:
         self.on_focus()
 
     def add_results(self):
-        race = self.race_entry.get()
-        race_id = self.race_dict.get(race)
+        try:
+            race_date = self.date_entry.get()
+            race_date = date(2026, int(race_date[-2:]), int(race_date[0:2]))
+        except ValueError:
+            messagebox.showerror("Results not added", "Date is not in the correct format (dd/mm)")
+            return
+        
+        RacesTable.add_entry(self.db_conn, "parkrun", "5k", race_date, 0)
+        self.race_dict = get_race_dict(self.db_conn)
+        race_id = self.race_dict.get(f"parkrun 5k ({date.strftime(race_date, DATE_FORMAT)})")
+        print(self.race_dict)
         if race_id is None:
             messagebox.showerror("Results not added", "Please select a race")
             return

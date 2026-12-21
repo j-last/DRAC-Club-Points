@@ -32,6 +32,7 @@ class RunnersTable:
                 VALUES (?, ?, ?, ?)
                 """, [runner_firstname, runner_lastname, runner_gender, runner_age_category])
             db_conn.commit()
+            return True
 
     @staticmethod
     def update_entry(db_conn, runner_id:int, runner_firstname:str, runner_lastname:str, runner_gender:str, runner_age_category:str):
