@@ -25,13 +25,16 @@ class MainWindow:
         self.tabs.configure(command=self.tab_changed)
         self.tabs.pack(expand=True, fill="both", padx=10, pady=10)
 
-        self.manual_entry_tab = ManualEntryTab(self.tabs.add("Manual Entry"), db_conn)
+
         self.create_tab = CreateTab(self.tabs.add("Create Race/Runner"), db_conn)
-        self.view_tab = ViewTab(self.tabs.add("View Race/Runner"), db_conn)
-        self.totals_tab = TotalsTab(self.tabs.add("Total Points/Parkruns"), db_conn)
+        self.edit_tab = EditTab(self.tabs.add("Edit Race/Runner"), db_conn)
+
+        self.manual_entry_tab = ManualEntryTab(self.tabs.add("Manual Entry"), db_conn)
         self.total_race_timing_tab = UrlEntryTab(self.tabs.add("Race URL"), db_conn)
         self.parkrun_tab = ParkrunTab(self.tabs.add("Enter Parkruns"), db_conn)
-        self.edit_tab = EditTab(self.tabs.add("Edit Race/Runner"), db_conn)
+        
+        self.view_tab = ViewTab(self.tabs.add("View Race/Runner"), db_conn)
+        self.totals_tab = TotalsTab(self.tabs.add("Total Points/Parkruns"), db_conn)
         
 
     def tab_changed(self):
