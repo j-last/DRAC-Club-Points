@@ -11,15 +11,20 @@ def get_total_race_timings_results(url:str) -> dict[str:time]:
 
     page = requests.get(url)
     soup = bs(page.content, "html.parser")
-    runners = soup.find("tbody") # gets all 
-
+    runners = soup.find_all("tr") # gets all 
     for runner in runners:
         runnerstring = runner.decode_contents()
-        if "<td>Dereham Runners AC</td>" in runnerstring:
-            runnerstring = runnerstring.split("<td")
-            name = (runnerstring[2][1:-5] + " " + runnerstring[3][1:-5])
-            raceTime = time.strptime(runnerstring[-2][2:-8], "%H:%M:%S")
 
-            race_runners[name] = raceTime
+        if ("<td>Dereham Runners AC</td>" in runnerstring) or ("<td>Dereham Runners &amp; AC</td>" in runnerstring):
+            #print(runnerstring)
+            name_start_index = runnerstring.find('"Open official result">') + len('"Open official result">')
+            name_end_index = runnerstring.find("</b>")
+            name = runnerstring[name_start_index:name_end_index].replace("<b>", "")
+
+            time_start_index = runnerstring.find('results-col-chip"> ') + len('results-col-chip"> ')
+            chipTime = runnerstring[time_start_index:time_start_index+8]
+            chipTime = time.strptime(chipTime, "%H:%M:%S")
+
+            race_runners[name] = chipTime
     
     return race_runners
