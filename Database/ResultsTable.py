@@ -109,3 +109,34 @@ class ResultsTable:
             total_points += min(10, len(races[races["race_name"] == "parkrun"]))
         
         return total_points
+
+    @staticmethod
+    def result_exists(db_conn, runner_id:int, race_id:int) -> bool:
+        """Returns True if the runner has completed that race, otherwise False.
+        """
+        races = pd.read_sql(f"""
+            SELECT *
+            FROM results
+            WHERE runner_id = '{runner_id}' AND race_id = '{race_id}';
+            """, db_conn)
+        
+        if len(races) > 0:
+            return True
+        else:
+            return False
+
+    @staticmethod
+    def delete_entry(db_conn, runner_id:int, race_id:int) -> bool:
+        if ResultsTable.result_exists(db_conn, runner_id, race_id):
+            db_conn.execute(
+            """
+            DELETE FROM results
+            WHERE race_id = ? AND runner_id = ?;
+            """,
+            (race_id, runner_id),
+            )
+            db_conn.commit()
+            return True
+        else:
+            return False
+

@@ -63,6 +63,19 @@ class ManualEntryTab:
         if fixed_points is None and runner_time is None:
             messagebox.showerror("Race result not made", "A race time must be provided for this race")
             return
+
+        if runner_time == "DELETE":
+            if not ResultsTable.result_exists(self.db_conn, runner_id, race_id):
+                messagebox.showwarning("Result not found", f"Couldn't find a {race} result for {runner}")
+                return
+            elif messagebox.askokcancel("Delete result?", f"Are you sure you want to delete the {race} result for {runner}?"):
+                success = ResultsTable.delete_entry(self.db_conn, runner_id, race_id)
+                if success: 
+                    messagebox.showinfo("Result deleted", f"The {race} result for {runner} has been deleted")
+                return
+            else:
+                messagebox.showwarning("Result not deleted", f"The {race} result for {runner} was not deleted")
+                return
         
         if runner_time is not None:
             try:

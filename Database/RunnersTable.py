@@ -101,3 +101,11 @@ class RunnersTable:
             return True
         else:
             return False
+
+    @staticmethod
+    def delete_entry(db_conn, runner_id:int):
+        db_conn.execute(
+            "DELETE FROM runners WHERE runner_id = ?;",
+            (runner_id,),
+        )
+        db_conn.commit()

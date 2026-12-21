@@ -98,7 +98,6 @@ class RacesTable:
     def race_exists(db_conn, race_name:str) -> bool:
         """Returns True if a race with that name already exists, otherwise False.
         """
-        print(race_name)
         if race_name == "parkrun": return False
         races = pd.read_sql(f"""
             SELECT *
@@ -110,6 +109,12 @@ class RacesTable:
             return True
         else:
             return False
-        
 
+    @staticmethod
+    def delete_entry(db_conn, race_id:int):
+        db_conn.execute(
+            "DELETE FROM races WHERE race_id = ?;",
+            (race_id,),
+        )
+        db_conn.commit()
         

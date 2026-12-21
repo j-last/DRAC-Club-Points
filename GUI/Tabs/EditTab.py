@@ -28,6 +28,7 @@ class EditTab:
         self.fixed_points_entry = label_entry_pair(tab_left_frame, ctk.CTkEntry, text="Fixed Points:", placeholder_text="if applicable")
         self.race_date_entry = label_entry_pair(tab_left_frame, ctk.CTkEntry, text="Race Date:", placeholder_text="dd/mm")
         ctk.CTkButton(tab_left_frame, text="Update Race", command=self.edit_race, font=HEADER2).pack(padx=10, pady=10)
+        ctk.CTkButton(tab_left_frame, text="Delete Race", command=self.delete_race, font=HEADER2, fg_color="red").pack(padx=10, pady=10)
 
         tab_left_frame.grid(row=0, column=2, padx=10, pady=10)
 
@@ -42,6 +43,7 @@ class EditTab:
         self.gender_entry = label_entry_pair(tab_right_frame, ctk.CTkComboBox, text="Gender:", values=GENDERS, state="readonly")
         self.age_cat_entry = label_entry_pair(tab_right_frame, ctk.CTkComboBox, text="Age Category:", values=AGE_CATEGORIES, state="readonly")
         ctk.CTkButton(tab_right_frame, text="Update Runner", command=self.edit_runner, font=HEADER2).pack(padx=10, pady=10)
+        ctk.CTkButton(tab_right_frame, text="Delete Runner", command=self.delete_runner, font=HEADER2, fg_color="red").pack(padx=10, pady=10)
 
         tab_right_frame.grid(row=0, column=3, padx=10, pady=10)
 
@@ -125,3 +127,39 @@ class EditTab:
         clear_entry_box(self.last_name_entry)
         clear_entry_box(self.gender_entry)
         clear_entry_box(self.age_cat_entry)
+
+    def delete_race(self):
+        race = self.race_entry.get()
+        race_id = self.race_dict.get(race)
+
+        if race_id is None:
+            messagebox.showerror("Race not updated", "Please select a race to update")
+            return
+        
+        if messagebox.askokcancel("Delete race?", f"Are you sure you want to delete {race}"):
+            RacesTable.delete_entry(self.db_conn, race_id)
+            messagebox.showinfo("Race deleted", f"{race} has been deleted")
+        else:
+            messagebox.showwarning("Race not deleted", f"{race} was not deleted")
+
+        # Clears the box and updates the options
+        clear_entry_box(self.race_entry)
+        self.on_focus()
+
+    def delete_runner(self):
+        runner = self.runner_entry.get()
+        runner_id = self.runner_dict.get(runner)
+
+        if runner_id is None:
+            messagebox.showerror("Runner not updated", "Please select a runner to update")
+            return
+
+        if messagebox.askokcancel("Delete runner?", f"Are you sure you want to delete {runner}"):
+            RunnersTable.delete_entry(self.db_conn, runner_id)
+            messagebox.showinfo("Runner deleted", f"{runner} has been deleted")
+        else:
+            messagebox.showwarning("Runner not deleted", f"{runner} was not deleted")
+
+        # Clears the box and updates the options
+        clear_entry_box(self.runner_entry)
+        self.on_focus()
