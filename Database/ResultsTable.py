@@ -73,7 +73,6 @@ class ResultsTable:
         name, distance, date, points = RacesTable.get(db_conn, race_id)
         firstname, lastname, gender, birth_year = RunnersTable.get(db_conn, runner_id)
         age_category = get_age_category_from_year(int(birth_year))
-        print(age_category)
 
         if points is not None: 
             return points
@@ -95,8 +94,6 @@ class ResultsTable:
             hours, mins = divmod(standard_time_secs, 3600)
             mins, seconds = divmod(mins, 60)
             standards.append(time(hour=hours, minute=mins, second=seconds))
-
-        print(f"standards {standards}")
 
         # Minimum points for a marathon is 8, and only 2 standard times
         if distance.lower()[:4] == "mara":

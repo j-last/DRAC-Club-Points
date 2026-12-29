@@ -24,7 +24,7 @@ def label_entry_pair(parent:ctk.CTkFrame, type:ctk.CTkEntry|ctk.CTkComboBox|Sear
 def clear_entry_box(entry_box):
     if type(entry_box) == ctk.CTkEntry:
         entry_box.delete(0, "end")
-    elif type(entry_box) == SearchableComboBox:
+    elif type(entry_box) == ctk.CTkComboBox or type(entry_box) == SearchableComboBox:
         entry_box.set("")
 
 def get_race_dict(db_conn):

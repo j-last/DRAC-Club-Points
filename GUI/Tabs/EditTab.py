@@ -22,7 +22,7 @@ class EditTab:
 
         ctk.CTkLabel(tab_left_frame, text="Edit/Delete Race", font=HEADER1).pack(padx=10, pady=10)
 
-        self.race_entry = label_entry_pair(tab_left_frame, SearchableComboBox, text="Race to edit:")
+        self.race_entry = label_entry_pair(tab_left_frame, SearchableComboBox, text="Race to edit:", command=self.race_selected)
         self.race_name_entry = label_entry_pair(tab_left_frame, ctk.CTkEntry, text="Race Name:")
         self.race_dist_entry = label_entry_pair(tab_left_frame, ctk.CTkComboBox, text="Race Distance:", values=RACE_DISTANCES, state="readonly")
         self.fixed_points_entry = label_entry_pair(tab_left_frame, ctk.CTkEntry, text="Fixed Points:", placeholder_text="if applicable")
@@ -37,11 +37,11 @@ class EditTab:
 
         ctk.CTkLabel(tab_right_frame, text="Edit/Delete Runner", font=HEADER1).pack(padx=10, pady=10)
 
-        self.runner_entry = label_entry_pair(tab_right_frame, SearchableComboBox, text="Runner:")
+        self.runner_entry = label_entry_pair(tab_right_frame, SearchableComboBox, text="Runner:", command=self.runner_selected)
         self.first_name_entry = label_entry_pair(tab_right_frame, ctk.CTkEntry, text="First Name:")
         self.last_name_entry = label_entry_pair(tab_right_frame, ctk.CTkEntry, text="Last Name:")
         self.gender_entry = label_entry_pair(tab_right_frame, ctk.CTkComboBox, text="Gender:", values=GENDERS, state="readonly")
-        self.birth_year_entry = label_entry_pair(tab_right_frame, ctk.CTkComboBox, text="Birth Year:")
+        self.birth_year_entry = label_entry_pair(tab_right_frame, ctk.CTkEntry, text="Birth Year:")
         ctk.CTkButton(tab_right_frame, text="Update Runner", command=self.edit_runner, font=HEADER2).pack(padx=10, pady=10)
         ctk.CTkButton(tab_right_frame, text="Delete Runner", command=self.delete_runner, font=HEADER2, fg_color="red").pack(padx=10, pady=10)
 
@@ -56,6 +56,40 @@ class EditTab:
 
         self.runner_dict = get_runner_dict(self.db_conn)
         self.runner_entry.set_options(list(self.runner_dict.keys()))
+
+    def race_selected(self, race_selected):
+        race_id = self.race_dict[race_selected]
+        race_name, race_dist, race_date, race_points = RacesTable.get(self.db_conn, race_id)
+
+        self.race_name_entry.delete(0, "end")
+        self.race_name_entry.insert(0, race_name)
+
+        self.race_dist_entry.set(race_dist)
+
+        self.race_date_entry.delete(0, "end")
+        if (race_date.month) < 10:
+            self.race_date_entry.insert(0, f"{race_date.day}/0{race_date.month}")
+        else: 
+            self.race_date_entry.insert(0, f"{race_date.day}/{race_date.month}")
+
+        self.fixed_points_entry.delete(0, "end")
+        if not (race_points is None):
+            self.fixed_points_entry.insert(0, race_points)
+
+    def runner_selected(self, runner_selected):
+        runner_id = self.runner_dict[runner_selected]
+        firstname, lastname, gender, birth_year = RunnersTable.get(self.db_conn, runner_id)
+
+        self.first_name_entry.delete(0, "end")
+        self.first_name_entry.insert(0, firstname)
+
+        self.last_name_entry.delete(0, "end")
+        self.last_name_entry.insert(0, lastname)
+
+        self.gender_entry.set(gender)
+
+        self.birth_year_entry.delete(0, "end")
+        self.birth_year_entry.insert(0, birth_year)
 
     def edit_race(self):
         """Validates GUI input fields and updates the specified race in the database
@@ -77,7 +111,7 @@ class EditTab:
         try:
             race_date = date(2026, int(race_date[-2:]), int(race_date[0:2]))
         except ValueError:
-            messagebox.showerror("Race not updated", "Race date is not in the correct format (dd/mm/yyyy)")
+            messagebox.showerror("Race not updated", "Race date is not in the correct format (dd/mm)")
             return
         if race_dist == "Other" and race_points == "":
             messagebox.showerror("Race not updated", "Fixed points must be provided if race distance is 'Other'")
