@@ -50,8 +50,9 @@ class RunnerViewerTab:
 
         races = RacesTable.get_all_by_runner(self.db_conn, runner_id)
         total_points = ResultsTable.get_points_for_runner(self.db_conn, runner_id)
+        _, _, gender, birth_year = RunnersTable.get(self.db_conn, runner_id)
         
-        self.runner_details.configure(text=f"{len(races)} RACES, {total_points} POINTS", font=HEADER3)
+        self.runner_details.configure(text=f"{gender}, {birth_year} - {len(races)} RACES, {total_points} POINTS", font=HEADER3)
 
         self.table.clear()
         

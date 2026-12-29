@@ -41,7 +41,7 @@ class EditTab:
         self.first_name_entry = label_entry_pair(tab_right_frame, ctk.CTkEntry, text="First Name:")
         self.last_name_entry = label_entry_pair(tab_right_frame, ctk.CTkEntry, text="Last Name:")
         self.gender_entry = label_entry_pair(tab_right_frame, ctk.CTkComboBox, text="Gender:", values=GENDERS, state="readonly")
-        self.age_cat_entry = label_entry_pair(tab_right_frame, ctk.CTkComboBox, text="Age Category:", values=AGE_CATEGORIES, state="readonly")
+        self.birth_year_entry = label_entry_pair(tab_right_frame, ctk.CTkComboBox, text="Birth Year:")
         ctk.CTkButton(tab_right_frame, text="Update Runner", command=self.edit_runner, font=HEADER2).pack(padx=10, pady=10)
         ctk.CTkButton(tab_right_frame, text="Delete Runner", command=self.delete_runner, font=HEADER2, fg_color="red").pack(padx=10, pady=10)
 
@@ -105,28 +105,31 @@ class EditTab:
         firstname = self.first_name_entry.get().strip().capitalize()
         lastname = self.last_name_entry.get().strip().capitalize()
         gender = self.gender_entry.get().strip()
-        age_cat = self.age_cat_entry.get().strip()
+        birth_year = self.birth_year_entry.get().strip()
 
         runner_id = self.runner_dict.get(runner)
         # Input validation/sanitation
         if runner_id is None:
             messagebox.showerror("Runner not updated", "Please select a runner to update")
             return
-        if firstname == "" or lastname == "" or gender == "" or age_cat == "":
+        if firstname == "" or lastname == "" or gender == "" or birth_year == "":
             messagebox.showerror("Runner not created", "A box has been left blank")
+            return
+        if len(birth_year) != 4 or not birth_year.isnumeric() or int(birth_year) > CURRENT_YEAR:
+            messagebox.showerror("Runner not created", "Birth year value is invalid")
             return
         if firstname.find(" ") != -1 or lastname.find(" ") != -1:
             messagebox.showerror("Runner not created", "Runner name cannot have spaces")
             return
         
-        RunnersTable.update_entry(self.db_conn, runner_id, firstname, lastname, gender, age_cat)
+        RunnersTable.update_entry(self.db_conn, runner_id, firstname, lastname, gender, birth_year)
         messagebox.showinfo("Runner Updated", f"{firstname} {lastname} updated successfully")
 
         clear_entry_box(self.runner_entry)
         clear_entry_box(self.first_name_entry)
         clear_entry_box(self.last_name_entry)
         clear_entry_box(self.gender_entry)
-        clear_entry_box(self.age_cat_entry)
+        clear_entry_box(self.birth_year_entry)
 
     def delete_race(self):
         race = self.race_entry.get()

@@ -17,4 +17,4 @@ def create_database(db_filename:str) -> None:
     conn.close()
 
 # Commented out for accidental run protection
-# create_database("Database/Club_100_2026.db")
+create_database("Database/Club_100_2026.db")

@@ -80,7 +80,7 @@ class ParkrunTab:
     def add_results(self):
         try:
             race_date = self.date_entry.get()
-            race_date = date(2026, int(race_date[-2:]), int(race_date[0:2]))
+            race_date = date(CURRENT_YEAR, int(race_date[-2:]), int(race_date[0:2]))
         except ValueError:
             messagebox.showerror("Results not added", "Date is not in the correct format (dd/mm)")
             return

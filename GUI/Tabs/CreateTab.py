@@ -3,7 +3,6 @@ from tkinter import messagebox
 from datetime import date
 
 from Database.RunnersTable import RunnersTable
-from GUI.SearchableComboBox import SearchableComboBox
 from config import *
 from GUI.gui_helper_functions import label_entry_pair, clear_entry_box
 
@@ -38,7 +37,7 @@ class CreateTab:
         self.first_name_entry = label_entry_pair(tab_right_frame, ctk.CTkEntry, text="First Name:")
         self.last_name_entry = label_entry_pair(tab_right_frame, ctk.CTkEntry, text="Last Name:")
         self.gender_entry = label_entry_pair(tab_right_frame, ctk.CTkComboBox, text="Gender:", values=GENDERS, state="readonly")
-        self.age_cat_entry = label_entry_pair(tab_right_frame, ctk.CTkComboBox, text="Age Category:", values=AGE_CATEGORIES, state="readonly")
+        self.birth_year_entry = label_entry_pair(tab_right_frame, ctk.CTkEntry, text="Birth Year:")
         ctk.CTkButton(tab_right_frame, text="Create Runner", command=self.create_runner, font=HEADER2).pack(padx=10, pady=10)
 
         tab_right_frame.grid(row=0, column=3, padx=10, pady=10)
@@ -88,17 +87,20 @@ class CreateTab:
         firstname = self.first_name_entry.get().strip().capitalize()
         lastname = self.last_name_entry.get().strip().capitalize()
         gender = self.gender_entry.get().strip()
-        age_cat = self.age_cat_entry.get().strip()
+        birth_year = self.birth_year_entry.get().strip()
 
         # Input validation/sanitation
-        if firstname == "" or lastname == "" or gender == "" or age_cat == "":
+        if firstname == "" or lastname == "" or gender == "" or birth_year == "":
             messagebox.showerror("Runner not created", "A box has been left blank")
             return
         if firstname.find(" ") != -1 or lastname.find(" ") != -1:
             messagebox.showerror("Runner not created", "Runner name cannot have spaces")
             return
+        if len(birth_year) != 4 or not birth_year.isnumeric() or int(birth_year) > CURRENT_YEAR:
+            messagebox.showerror("Runner not created", "Birth year value is invalid")
+            return
         
-        if RunnersTable.add_entry(self.db_conn, firstname, lastname, gender, age_cat) is None:
+        if RunnersTable.add_entry(self.db_conn, firstname, lastname, gender, birth_year) is None:
             messagebox.showerror("Runner not created", "A runner with that name already exists")
             return
 
@@ -106,4 +108,4 @@ class CreateTab:
         clear_entry_box(self.first_name_entry)
         clear_entry_box(self.last_name_entry)
         clear_entry_box(self.gender_entry)
-        clear_entry_box(self.age_cat_entry)
+        clear_entry_box(self.birth_year_entry)

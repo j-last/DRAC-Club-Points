@@ -39,11 +39,13 @@ class TotalsTab():
         runners = RunnersTable.get_all(self.db_conn).to_numpy()
         for runner_id, firstname, lastname, _, _ in runners:
             total_points = ResultsTable.get_points_for_runner(self.db_conn, runner_id)
-            points_rows.append((total_points, firstname + " " + lastname))
+            if total_points > 0:
+                points_rows.append((total_points, firstname + " " + lastname))
 
             all_races = RacesTable.get_all_by_runner(self.db_conn, runner_id)
             total_parkruns = len(all_races[all_races["race_name"] == "parkrun"])
-            parkruns_rows.append((total_parkruns, firstname + " " + lastname))
+            if total_parkruns > 0:
+                parkruns_rows.append((total_parkruns, firstname + " " + lastname))
         
         points_rows.sort(reverse=True)
         points_text = ""

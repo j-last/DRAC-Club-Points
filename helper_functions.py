@@ -3,6 +3,8 @@ from datetime import time
 import requests
 from bs4 import BeautifulSoup as bs
 
+from config import CURRENT_YEAR
+
 def get_total_race_timings_results(url:str) -> dict[str:time]:
     """Web scrapes all dereham runners AC results from a totalracetiming website.
     Returns a dictionary with entries in the form {runnerName : runnerTime}
@@ -52,3 +54,35 @@ def get_parkrunners_from_website_text(web_text:str) -> list[str]:
 
     # Removes leading ''
     return runners[1:]
+
+def get_age_category_from_year(birth_year:int) -> str:
+    """Returns the age category for a person born in a particular year
+    """
+    age = CURRENT_YEAR - birth_year
+
+    if age <= 15:
+        return "U15"
+    elif age <= 34:
+        return "16-34"
+    elif age <= 39:
+        return "35-39"
+    elif age <= 44:
+        return "40-44"
+    elif age <= 49:
+        return "45-49"
+    elif age <= 54:
+        return "50-54"
+    elif age <= 59:
+        return "55-59"
+    elif age <= 64:
+        return "60-64"
+    elif age <= 69:
+        return "65-69"
+    elif age <= 74:
+        return "70-74"
+    elif age <= 80:
+        return "75-80"
+    elif age > 80:
+        return "80+"
+    else: 
+        return "Couldn't resolve"

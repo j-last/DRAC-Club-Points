@@ -13,12 +13,12 @@ class RunnersTable:
             runner_firstname TEXT NOT NULL,
             runner_lastname TEXT NOT NULL,
             runner_gender TEXT NOT NULL,
-            runner_age_category TEXT NOT NULL
+            runner_birth_year INTEGER NOT NULL
             );""")
         conn.commit()
     
     @staticmethod
-    def add_entry(db_conn, runner_firstname:str, runner_lastname:str, runner_gender:str, runner_age_category:str):
+    def add_entry(db_conn, runner_firstname:str, runner_lastname:str, runner_gender:str, runner_birth_year:int):
         """Adds a new runner into the 'runners' database table.
 
         If a runner with that name already exists, the values are updated.
@@ -28,28 +28,28 @@ class RunnersTable:
         else:
             db_conn.execute("""
                 INSERT OR REPLACE INTO runners 
-                (runner_firstname, runner_lastname, runner_gender, runner_age_category)
+                (runner_firstname, runner_lastname, runner_gender, runner_birth_year)
                 VALUES (?, ?, ?, ?)
-                """, [runner_firstname, runner_lastname, runner_gender, runner_age_category])
+                """, [runner_firstname, runner_lastname, runner_gender, runner_birth_year])
             db_conn.commit()
             return True
 
     @staticmethod
-    def update_entry(db_conn, runner_id:int, runner_firstname:str, runner_lastname:str, runner_gender:str, runner_age_category:str):
+    def update_entry(db_conn, runner_id:int, runner_firstname:str, runner_lastname:str, runner_gender:str, runner_birth_year:int):
         """Updates the race with race_id with the specified attributes.
         """
         db_conn.execute("""
             UPDATE runners
-            SET runner_firstname = ?, runner_lastname = ?, runner_gender = ?, runner_age_category = ?
+            SET runner_firstname = ?, runner_lastname = ?, runner_gender = ?, runner_birth_year = ?
             WHERE runner_id = ?;
-            """, (runner_firstname, runner_lastname, runner_gender, runner_age_category, runner_id))
+            """, (runner_firstname, runner_lastname, runner_gender, runner_birth_year, runner_id))
         db_conn.commit()
 
     @staticmethod
     def get_all(db_conn):
         """Returns a dataframe of the 'runners' database table.
 
-        Headings: (runner_id, runner_firstname, runner_lastname, runner_gender, runner_age_category)
+        Headings: (runner_id, runner_firstname, runner_lastname, runner_gender, runner_birth_year)
         """
         runners = pd.read_sql("""
             SELECT * 
@@ -62,10 +62,10 @@ class RunnersTable:
     def get(db_conn, runner_id:int):
         """Returns a specific runner from the 'runners' database table
 
-        (runner_firstname, runner_lastname, runner_gender, runner_age_category)
+        (runner_firstname, runner_lastname, runner_gender, runner_birth_year)
         """
         runner = pd.read_sql(f"""
-            SELECT runner_firstname, runner_lastname, runner_gender, runner_age_category
+            SELECT runner_firstname, runner_lastname, runner_gender, runner_birth_year
             FROM runners
             WHERE runner_id={runner_id}""", 
             db_conn).to_numpy()[0]
@@ -75,10 +75,10 @@ class RunnersTable:
     def get_all_by_race(db_conn, race_id):
         """Returns a dataframe of all runners who competed in a specific race.
 
-        Headings: (runner_id, runner_firstname, runner_lastname, runner_gender, runner_age_category, result_time)
+        Headings: (runner_id, runner_firstname, runner_lastname, runner_gender, runner_birth_year, result_time)
         """
         runners = pd.read_sql(f"""
-            SELECT runners.runner_id, runner_firstname, runner_lastname, runner_gender, runner_age_category, result_time
+            SELECT runners.runner_id, runner_firstname, runner_lastname, runner_gender, runner_birth_year, result_time
             FROM runners
             JOIN results ON results.runner_id = runners.runner_id
             WHERE results.race_id = {race_id}

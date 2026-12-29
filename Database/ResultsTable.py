@@ -2,6 +2,7 @@ import pandas as pd
 import json
 from datetime import time
 
+from helper_functions import get_age_category_from_year
 from Database.RacesTable import RacesTable
 from Database.RunnersTable import RunnersTable
 from config import *
@@ -70,7 +71,8 @@ class ResultsTable:
         """
         result_time = ResultsTable.get(db_conn, runner_id, race_id)
         name, distance, date, points = RacesTable.get(db_conn, race_id)
-        firstname, lastname, gender, age_category = RunnersTable.get(db_conn, runner_id)
+        firstname, lastname, gender, birth_year = RunnersTable.get(db_conn, runner_id)
+        age_category = get_age_category_from_year(int(birth_year))
 
         if points is not None: 
             return points

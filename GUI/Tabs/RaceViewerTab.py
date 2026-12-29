@@ -9,6 +9,7 @@ from Database.RunnersTable import RunnersTable
 from GUI.SearchableComboBox import SearchableComboBox
 from GUI.gui_helper_functions import Table, label_entry_pair, get_race_dict
 from config import *
+from helper_functions import get_age_category_from_year
 
 from Database.ResultsTable import ResultsTable
 
@@ -55,7 +56,8 @@ class RaceViewerTab:
 
         self.table.clear()
         
-        for runner_id, firstname, lastname, gender, age_cat, result_time in runners.to_numpy():
+        for runner_id, firstname, lastname, gender, birth_year, result_time in runners.to_numpy():
+            age_cat = get_age_category_from_year(birth_year)
             points = ResultsTable.get_points_for_result(self.db_conn, runner_id, race_id)
             if result_time is not pd.NaT: result_time = result_time.strftime(TIME_FORMAT)
             self.table.add_row([firstname, lastname, gender, age_cat, result_time, points])
