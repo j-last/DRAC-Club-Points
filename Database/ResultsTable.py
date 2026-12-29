@@ -73,6 +73,7 @@ class ResultsTable:
         name, distance, date, points = RacesTable.get(db_conn, race_id)
         firstname, lastname, gender, birth_year = RunnersTable.get(db_conn, runner_id)
         age_category = get_age_category_from_year(int(birth_year))
+        print(age_category)
 
         if points is not None: 
             return points
@@ -84,14 +85,28 @@ class ResultsTable:
         if gender[0] == "F":
             key = "W" + age_category
 
-        standards = data[key][distance.lower()[:4]]
+        # The json data contains the 100% time
+        # The different tiers of points are percentages of this time
+        standard_100_time = time.strptime(data[key][distance.lower()[:4]], "%H.%M.%S")
+        standard_100_time_secs = 60*60*standard_100_time.hour + 60*standard_100_time.minute + standard_100_time.second
+        standards = []
+        for percentage in STANDARD_PERCENTAGES:
+            standard_time_secs = round(standard_100_time_secs / percentage)
+            hours, mins = divmod(standard_time_secs, 3600)
+            mins, seconds = divmod(mins, 60)
+            standards.append(time(hour=hours, minute=mins, second=seconds))
 
-        points = 4
-        for standard in standards:
-            standard_time = time.strptime(standard, "%H.%M.%S")
+        print(f"standards {standards}")
+
+        # Minimum points for a marathon is 8, and only 2 standard times
+        if distance.lower()[:4] == "mara":
+            points = 8
+        else:
+            points = 4
+
+        for standard_time in standards:
             if result_time <= standard_time:
                 points += 1
-        if points == 9: points += 1
         return points
     
     @staticmethod

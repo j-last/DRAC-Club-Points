@@ -17,8 +17,8 @@ try:
     MainWindow(conn).root.mainloop()
 
     # makes a backup with a timestamp
-    timestamp = datetime.now.strftime("%Y-%m-%d_%H-%M-%S")
-    backup_path = BASE_DIR / "Database" / "backups" / f"backup_{timestamp}.db"
+    date = datetime.date.today()
+    backup_path = BASE_DIR / "Database" / "backups" / f"backup_{date}.db"
     backup_path.parent.mkdir(parents=True, exist_ok=True)
     try:
         dest_conn = sqlite3.connect(backup_path)

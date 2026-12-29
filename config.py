@@ -13,6 +13,8 @@ AGE_CATEGORIES = ["U15", "16-34", "35-39", "40-44", "45-49", "50-54", "55-59", "
 
 RACE_DISTANCES = ["5k", "10k", "10mi", "20mi", "Half Marathon", "Marathon", "Other"]
 
+STANDARD_PERCENTAGES = [0.8, 0.75, 0.7, 0.65, 0.6, 0.55]
+
 TIME_FORMAT = "%H:%M:%S"
 DATE_FORMAT = "%d/%m/%Y"
 DATE_FORMAT_DATABASE = "%Y-%m-%d"
