@@ -64,8 +64,13 @@ class ParkrunTab:
 
             runner_entry = ctk.CTkComboBox(self.results_frame, font=NORMAL, state="readonly")
             if runner_name in self.runner_dict.keys():
-                runner_entry.set(runner_name)
-                runner_entry.configure(fg_color="green")
+                runner_id = self.runner_dict[runner_name]
+                _, _, _, birth_year = RunnersTable.get(self.db_conn, runner_id)
+                if CURRENT_YEAR - birth_year < 18:
+                    runner_entry.set(runner_name)
+                    runner_entry.configure(fg_color="green")
+                else:
+                    runner_entry.configure(fg_color="orange")
             else:
                 runner_entry.configure(fg_color="red")
             runner_entry.grid(row=row_num, column=2, padx=10, pady=10)

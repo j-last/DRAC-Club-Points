@@ -118,8 +118,8 @@ class ResultsTable:
             total_points += ResultsTable.get_points_for_result(db_conn, runner_id, race_id)
 
         # If the runner is a junior then 1 parkrun = 1 point, up to 10 parkruns/points
-        _, _, _, age_cat = RunnersTable.get(db_conn, runner_id)
-        if age_cat == "U17":
+        _, _, _, birth_year = RunnersTable.get(db_conn, runner_id)
+        if CURRENT_YEAR - birth_year < 18:
             total_points += min(10, len(races[races["race_name"] == "parkrun"]))
         
         return total_points
